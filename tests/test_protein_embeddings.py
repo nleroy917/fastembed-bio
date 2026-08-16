@@ -15,9 +15,8 @@ SAMPLE_SEQUENCES = [
 
 
 CANONICAL_VECTOR_VALUES = {
-    "facebook/esm2_t12_35M_UR50D": np.array(
-        [-0.0055, -0.0144, 0.0355, -0.0049, 0.0071]
-    ),
+    "facebook/esm2_t6_8M_UR50D": np.array([-0.0754, -0.0519, 0.0366, 0.0122, 0.0358]),
+    "facebook/esm2_t12_35M_UR50D": np.array([-0.0055, -0.0144, 0.0355, -0.0049, 0.0071]),
 }
 
 
@@ -31,7 +30,6 @@ def model_fixture_esm_35M():
     yield model
     if is_ci:
         delete_model_cache(model.model._model_dir)
-
 
 
 # TODO
@@ -48,7 +46,6 @@ def model_fixture_esm_8M():
         delete_model_cache(model.model._model_dir)
 
 
-
 def test_protein_embedding(model_fixture_esm_35M) -> None:
     """Test basic protein embedding functionality."""
     model = model_fixture_esm_35M
@@ -61,7 +58,9 @@ def test_protein_embedding(model_fixture_esm_35M) -> None:
 
     # Check that embeddings are normalized (L2 norm close to 1)
     norms = np.linalg.norm(embeddings, axis=1)
-    assert np.allclose(norms, 1.0, atol=1e-5), f"Embeddings should be normalized, got norms: {norms}"
+    assert np.allclose(
+        norms, 1.0, atol=1e-5
+    ), f"Embeddings should be normalized, got norms: {norms}"
 
 
 # TODO
@@ -69,7 +68,7 @@ def test_protein_embedding(model_fixture_esm_35M) -> None:
 def test_protein_embedding_esm_8M(model_fixture_esm_8M) -> None:
     """Test basic protein embedding functionality."""
     model = model_fixture_esm_8M
-    dim = 320 
+    dim = 320
 
     embeddings = list(model.embed(SAMPLE_SEQUENCES))
     embeddings = np.stack(embeddings, axis=0)
@@ -78,8 +77,9 @@ def test_protein_embedding_esm_8M(model_fixture_esm_8M) -> None:
 
     # Check that embeddings are normalized (L2 norm close to 1)
     norms = np.linalg.norm(embeddings, axis=1)
-    assert np.allclose(norms, 1.0, atol=1e-5), f"Embeddings should be normalized, got norms: {norms}"
-
+    assert np.allclose(
+        norms, 1.0, atol=1e-5
+    ), f"Embeddings should be normalized, got norms: {norms}"
 
 
 def test_protein_embedding_canonical_values(model_fixture_esm_35M) -> None:
@@ -88,6 +88,21 @@ def test_protein_embedding_canonical_values(model_fixture_esm_35M) -> None:
     """
     model = model_fixture_esm_35M
     canonical_vector = CANONICAL_VECTOR_VALUES["facebook/esm2_t12_35M_UR50D"]
+
+    embeddings = list(model.embed(SAMPLE_SEQUENCES[:1]))
+    embedding = embeddings[0]
+
+    assert np.allclose(
+        embedding[: canonical_vector.shape[0]], canonical_vector, atol=1e-3
+    ), f"First 5 values {embedding[:5]} don't match canonical {canonical_vector}"
+
+
+def test_protein_embedding_canonical_values_8m(model_fixture_esm_8M) -> None:
+    """
+    Test that embeddings match expected canonical values.
+    """
+    model = model_fixture_esm_8M
+    canonical_vector = CANONICAL_VECTOR_VALUES["facebook/esm2_t6_8M_UR50D"]
 
     embeddings = list(model.embed(SAMPLE_SEQUENCES[:1]))
     embedding = embeddings[0]
@@ -167,7 +182,6 @@ def test_list_supported_models() -> None:
     assert len(models) > 0
     assert any(m["model"] == "facebook/esm2_t12_35M_UR50D" for m in models)
     assert any(m["model"] == "facebook/esm2_t6_8M_UR50D" for m in models)
-
 
     # check required fields
     for model_info in models:
