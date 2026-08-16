@@ -41,6 +41,7 @@ embeddings = list(model.embed(sequences))
 
 | Model | Parameters | Dimensions | Description |
 |-------|------------|------------|-------------|
+| `facebook/esm2_t6_8M_UR50D` | 8M | 320 | ESM-2 protein language model |
 | `facebook/esm2_t12_35M_UR50D` | 35M | 480 | ESM-2 protein language model |
 
 ```python

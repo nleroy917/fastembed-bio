@@ -27,6 +27,16 @@ supported_protein_models: list[DenseModelDescription] = [
         model_file="model.onnx",
         additional_files=["tokenizer.json", "tokenizer_config.json", "special_tokens_map.json"],
     ),
+    DenseModelDescription(
+        model="facebook/esm2_t6_8M_UR50D",
+        dim=320,
+        description="Protein embeddings, ESM-2 8M parameters, 320 dimensions, 1024 max sequence length",
+        license="mit",
+        size_in_GB=0.13,
+        sources=ModelSource(hf="nazbijari/esm2-8M-onnx"),
+        model_file="model.onnx",
+        additional_files=["tokenizer_config.json", "model_config.json", "vocab.txt", "special_tokens_map.json"],
+    ),
 ]
 
 
